@@ -128,12 +128,13 @@ const intro=(label,title,desc,cta='',media=null)=>media?`<section class="wrap fa
 const photo={
  repos:['/assets/qsn-repos.jpg',1100,897,'Chiot endormi sur un plaid à motifs de pattes'],
  club:['/assets/campagne-club-bbd.jpg',1200,1500,'Mise en scène illustrative de deux membres d’un club canin préparant un chien avant une compétition',true],
+ clubParkas:['/assets/bbd-club-parkas.jpg',900,1600,'Un couple en parka marine brodée BBD Paris lors d’un rassemblement canin en plein air'],
  clubSweats:['/assets/bbd-esprit-equipe.jpg',919,1237,'Deux femmes souriantes en sweat à capuche BBD Paris, l’un violet, l’autre bleu'],
  salon:['/assets/campagne-salon-bbd.jpg',1800,1011,'Mise en scène illustrative de deux membres d’une équipe canine portant un sweat et une parka lors d’un événement',true],
  friandises:['/assets/qsn-friandises.jpg',1200,799,'Assortiment de friandises naturelles présentées dans des caisses en bois']
 };
 // Pages Univers : photo d'en-tête et pictogrammes des quatre usages.
-const profileMedia={eleveurs:photo.repos,clubs:photo.clubSweats,evenements:photo.friandises};
+const profileMedia={eleveurs:photo.repos,clubs:photo.clubParkas,evenements:photo.friandises};
 const useIcons={eleveurs:['trophy','heart','paw','box'],clubs:['paw','trophy','users','chat'],evenements:['users','heart','trophy','box']};
 
 // ---------------------------------------------------------------------------
