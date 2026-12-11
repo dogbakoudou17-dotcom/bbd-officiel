@@ -69,7 +69,7 @@ const I={
 };
 const icon=(n,c='ico')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${I[n]}</svg>`;
 const arrow=icon('arrowR','ico ico-arrow');
-const brand=`<a class="brand" href="/" aria-label="BBD Officiel — Accueil"><span class="logo-crop"><img class="logo-day" src="/assets/logo-bbd-web.png" width="390" height="122" alt="BBD"><img class="logo-night" src="/assets/logo-bbd-clair-web.png" width="390" height="123" alt=""></span><span class="brand-descriptor">OFFICIEL</span></a>`;
+const brand=`<a class="brand" href="/" aria-label="BBD Officiel — Accueil"><span class="logo-crop"><img class="logo-day" src="/assets/logo-bbd-web.png" width="390" height="147" alt="BBD"><img class="logo-night" src="/assets/logo-bbd-clair-web.png" width="390" height="147" alt=""></span><span class="brand-descriptor">OFFICIEL</span></a>`;
 const button=(label,url,cls='')=>`<a class="btn ${cls}" href="${esc(url)}">${label}${arrow}</a>`;
 const link=(label,url)=>`<a class="text-link" href="${esc(url)}">${label}${arrow}</a>`;
 const q=(profile='',object='',family='',source='accueil')=>'/devis/?'+new URLSearchParams({...(profile?{profil:profile}:{}),...(object?{objet:object}:{}),...(family?{famille:family}:{}),source});
