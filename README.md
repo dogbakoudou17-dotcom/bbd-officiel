@@ -28,6 +28,12 @@ L’adresse locale fonctionne sur l’ordinateur qui exécute le serveur. Ce n�
 
 Le formulaire d’aperçu **n’envoie aucune donnée**, et ne prétend pas confirmer une réception. Le bouton permet de vérifier les champs et le parcours. La sélection de la parka (version et quantité) est préremplie dans le formulaire. Un paramètre `campagne` est transmis de page en page uniquement par l’URL, sans stockage local ni cookie publicitaire.
 
+## Back-office et espace professionnel
+
+Les collaborateurs de BBD gèrent le site depuis `/admin/` ; les professionnels ont leur espace sur `/espace-pro/`. Essai local complet, avec des données fictives : `npm run atelier`. Guide et mise en service : `BACK_OFFICE.md`.
+
+Une fois le back-office branché, ses contenus publiés remplacent ceux des fichiers `data/` au moment de fabriquer le site.
+
 ## Modifier les informations
 
 | Fichier | Contenu |
@@ -64,6 +70,19 @@ Au 5 octobre 2026, le forfait Free consulté prévoit un plafond de **300 crédi
 - https://www.netlify.com/pricing/
 - https://docs.netlify.com/manage/forms/setup/
 - https://docs.netlify.com/manage/forms/usage-and-billing/
+
+## Marketplace et sélection de produits (17 décembre 2026)
+
+Site réservé aux professionnels, atteint par QR code en salon ou par lien envoyé.
+
+- **En-tête** : recherche, « Espace pro », « Ma sélection » et barre des catalogues, visibles aussi sur téléphone.
+- **Rayons** : sous-catégories définies dans `build.mjs` (`rayons`). Tout nouveau produit doit y être rangé, sinon la génération s'arrête.
+- **Catalogue** (`/solutions/` et pages de familles) : filtres et recherche par `assets/market.js`. Liens possibles : `/solutions/?q=parka`, `/solutions/recompenses/?type=oreilles`, `/solutions/?logo=1`. Sans JavaScript, toutes les fiches sont affichées.
+- **Ma sélection** : plusieurs produits, conservés dans le navigateur (`bbd-selection`). Total HT et TTC, quantités modifiables sur `/devis/`.
+- **Formulaire unique** `/devis/` : sélection (champs `selection` et `total`), structure, coordonnées. Sans sélection, le visiteur décrit son besoin.
+- **Suite dans l'espace pro** : après l'envoi, les informations sont gardées 30 jours au plus dans le navigateur (`bbd-pro`, `bbd-demande`) pour préremplir la demande d'accès avec le même e-mail. La première demande rejoint le suivi dès que BBD a validé l'accès. Depuis un autre appareil, la demande reste reçue par e-mail, mais le professionnel ressaisit ses informations.
+
+Styles : `assets/market.css`, chargé en dernier.
 
 ## QR code de salon
 
@@ -103,7 +122,7 @@ Huitième référence, première de la famille **Accessoires & objets** : BB Bed
 
 - **Photos** : 19 photos reçues (3 motifs : Camou, Double patte, Tetris ; 17 coloris et 2 vues de gamme). Originaux conservés dans `sources/bb-bed/` (non publiés), copies web 1000 × 750 (≈ 170 Ko) et miniatures 240 × 180 (≈ 12 Ko) dans `assets/bb-bed-*.jpg`. Le fichier reçu « TETRIX BLEU » est traité comme Tetris bleu, « FUSHIA » comme fuchsia.
 - **Fiche** : galerie par motif ; la vignette choisie remplace la grande photo et renseigne le champ « Motif et coloris », transmis au devis (champ caché `coloris`). Le mélange de coloris dans un lot reste « à préciser dans le devis ».
-- **Prix HT / TTC sur toutes les fiches** : sélecteur « HT · professionnels / TTC · particuliers ». Le prix choisi est mis en avant, l’autre reste affiché juste en dessous ; le calculateur suit le même ordre. Choix mémorisé sur l’appareil du visiteur (`localStorage`, appliqué avant affichage par `assets/prix.js`). Sans JavaScript : HT en avant et « soit … TTC ».
+- **Prix HT / TTC sur toutes les fiches** : sélecteur « HT / TTC » (HT par défaut, site réservé aux professionnels). Le prix choisi est mis en avant, l’autre reste affiché juste en dessous ; le calculateur suit le même ordre. Choix mémorisé sur l’appareil du visiteur (`localStorage`, appliqué avant affichage par `assets/prix.js`). Sans JavaScript : HT en avant et « soit … TTC ».
 - **TVA** : taux dans `data/site.json` (`vatRate`, 20 %), **confirmé par le propriétaire le 11/10/2026 pour tous les produits** (`vatRateConfirmed: true`). Tous les prix transmis sont TTC ; le HT est calculé.
 - **Base des tarifs BB Bed** : le descriptif ne précise pas HT ou TTC. Les montants sont traités comme HT, comme le reste du catalogue ; `taxStatus` signale ce point à préciser et bloque la production. S’ils sont TTC, modifier les montants dans `offers`.
 - Calculs partagés par `build.mjs` et `check.mjs` dans `pricing.mjs`. Les offres d’un produit sont soit déclarées (`offers`), soit déduites de `unitPlain` / `unitLogo` / `packSize`.

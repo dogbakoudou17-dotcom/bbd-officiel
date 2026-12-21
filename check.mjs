@@ -19,9 +19,10 @@ for(const file of files){
   if(url.hash){const destination=fs.readFileSync(target,'utf8');assert(destination.includes(`id="${url.hash.slice(1)}"`),'Ancre absente : '+href);}
  }
 }
-const rate=JSON.parse(fs.readFileSync('data/site.json','utf8')).vatRate;
+// Produits réellement publiés : dépôt et modifications du back-office (écrits par build.mjs).
+const effectif=JSON.parse(fs.readFileSync('.bbd/effectif.json','utf8')),rate=effectif.vatRate;
 assert(Number.isFinite(rate)&&rate>=0,'Taux de TVA (vatRate) attendu dans site.json');
-for(const p of JSON.parse(fs.readFileSync('data/products.json','utf8'))){
+for(const p of effectif.products){
  const product=fs.readFileSync(path.join(root,'produits',p.id,'index.html'),'utf8');
  for(const o of offersOf(p)){
   assert(Number.isFinite(o.unit)&&Number.isInteger(o.pack)&&o.pack>0,'Offre invalide : '+p.id+' '+o.label);
@@ -32,6 +33,7 @@ for(const p of JSON.parse(fs.readFileSync('data/products.json','utf8'))){
 }
 const form=fs.readFileSync(path.join(root,'devis/index.html'),'utf8');
 assert(form.includes('name="version"'),'Version produit à transmettre');
+assert(form.includes('name="selection"')&&form.includes('id="catalogue-data"'),'Sélection de produits à transmettre');
 assert(form.includes('name="campagne"'),'Provenance QR à transmettre');
 if(form.includes('data-preview="true"'))assert(form.includes('disabled data-preview-submit'),'Envoi sans JS bloqué en aperçu');
 console.log(`${files.length} pages, ${links} liens et ressources internes valides ; titres, H1, tarifs HT/TTC et structure de devis vérifiés.`);

@@ -247,3 +247,27 @@ Ce qui change :
 - Copie de chaque demande d'accès par e-mail à BBD (Netlify Forms `acces-espace-pro`, site publié uniquement).
 - Base de données : table `membres` et fonction `est_valide()`. Un compte non validé n'enregistre aucune demande dans le suivi, et la mention « connecté » n'apparaît pas sur le devis.
 - Testé avec des données simulées : demande d'accès, attente, refus avec message, validation côté administration, absence d'enregistrement pour un compte non validé.
+
+## Informations légales — 17 décembre 2026
+
+- `data/site.json` complété : NDH CONSULTING (SAS, 5 000 €, RCS Pontoise 885 220 830), siège, TVA, directeur de la publication, contact, hébergeur et textes de confidentialité. Identité vérifiée dans l'annuaire officiel des entreprises ; capital, RCS et e-mail donnés par le propriétaire ; téléphone et TVA repris de bbd-officiel.fr.
+- Ne pas reprendre les mentions légales de bbd-officiel.fr : elles portent le SIRET d'une autre société (MH COMPAGNIE, fermée).
+- Reste à faire : adresse définitive du site, téléphone de Netlify, hébergement et conservation des données de l'espace pro, validations du propriétaire.
+
+## Marketplace et parcours vers l'espace pro — 17 décembre 2026
+
+- Accueil, catalogue, pages de familles, fiches et formulaire réorganisés (voir README, « Marketplace et sélection de produits »).
+- Contrôlé à 375 px et 1280 px : recherche, rayons, filtres, ajout depuis une carte et une fiche, total de la sélection, repère de campagne conservé jusqu'au devis.
+- Parcours testé avec un service d'espace pro simulé : devis, préremplissage de la demande d'accès, attente, validation, première demande présente dans le suivi.
+- Non testé : envoi réel du formulaire, connexion par lien e-mail et base Supabase réelle (pas encore branchée).
+- Les formules fictives ne sont plus sur l'accueil ; elles restent dans « Formules par usage » en attendant les offres définitives.
+
+## Back-office et espace professionnel — 17 décembre 2026
+
+- `/admin/` remplace l'ancienne page `/espace-pro/admin/`. Les accès des collaborateurs et des professionnels sont séparés. Détail : `BACK_OFFICE.md`.
+- Espace professionnel : onglets demandes, calculateurs, avantages et compte.
+- Vérifié dans l'atelier (données fictives) : ouverture de chaque rubrique sur ordinateur et à 375 px ; prix et remise ; dépôt de photo ; remplacement d'un visuel ; texte ; annonce ; article ; création et suppression d'un produit ; ajout d'un collaborateur ; publication et retour à une version précédente ; limites d'un utilisateur ; parcours d'un nouveau professionnel ; enregistrement des visites.
+- Vérifié à part : droits de la base sur un PostgreSQL local, fonctions Netlify avec des réponses simulées.
+- **Non testé** : vraie base Supabase, e-mails de connexion, bouton « Publier » sur Netlify.
+- La remise personnelle d'un professionnel ne s'ajoute pas aux articles déjà remisés dans les calculateurs : règle de cumul à confirmer par le propriétaire.
+- Sécurité : les contenus du back-office sont neutralisés à l'entrée (`contenu.mjs`). Essai avec des contenus piégés dans tous les champs : aucune injection sur 46 pages.

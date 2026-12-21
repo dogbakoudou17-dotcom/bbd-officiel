@@ -1,0 +1,19 @@
+{
+ "catalogues": [
+  ["textiles","Textiles & tenues","Une identité qui se porte.","Parkas, doudounes et sweats à porter en équipe, avec ou sans votre logo, commandés par lots de 4."],
+  ["recompenses","Friandises & récompenses","Des attentions qui comptent.","Friandises naturelles à mâcher ou à croquer — oreilles, sabots, tendons, poisson — au kilo ou par lots."],
+  ["accessoires","Accessoires & objets","Votre nom, dans le quotidien.","Le BB Bed, couchage doux et chaud pour chiens et chats, en plusieurs motifs et coloris."],
+  ["packs","Formules par usage","Le bon ensemble pour votre projet.","Associez plusieurs familles autour d’un objectif : accueillir, rassembler, équiper ou récompenser."]
+ ],
+ "rayons": [
+  ["parkas","Parkas","textiles",["parka-molletonnee","parka-impermeable"],"manteau veste hiver"],
+  ["doudounes","Doudounes","textiles",["doudoune-sans-manches","doudoune-retro-reflechissante","doudoune-sans-manches-capuche-amovible"],"gilet bodywarmer veste"],
+  ["sweats","Sweats","textiles",["sweat-zippe-bleu","sweat-zippe-noir"],"pull zippe"],
+  ["couchages","Couchages","accessoires",["bb-bed-tetris","bb-bed-double-patte","bb-bed-camou"],"tapis panier couverture lit"],
+  ["oreilles","Oreilles","recompenses",["oreille-de-boeuf","oreille-de-porc","oreille-de-boeuf-avec-poils","oreille-de-lapin-avec-poils"],"mastication friandise"],
+  ["sabots","Sabots","recompenses",["sabot-de-boeuf","sabot-de-veau"],"mastication friandise"],
+  ["volaille","Volaille","recompenses",["pattes-de-poulet-naturelles","pattes-de-poulet-soufflees","cou-de-poulet","aile-de-poulet"],"poulet friandise"],
+  ["tendons","Tendons & trachée","recompenses",["tendon-de-boeuf","trachee-de-boeuf"],"boeuf mastication friandise"],
+  ["poisson","Poisson","recompenses",["sprat-seche"],"friandise"]
+ ]
+}

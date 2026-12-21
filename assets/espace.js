@@ -31,7 +31,7 @@ async function api(path,{method='GET',body,prefer}={}){
  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||j.error_description||'Le service ne répond pas pour le moment.');}
  return r.status===204?null:r.json().catch(()=>null);
 }
-const sendLink=email=>fetch(BASE+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+(location.pathname.startsWith('/espace-pro/admin')?'/espace-pro/admin/':'/espace-pro/')),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})}).then(async r=>{if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||'Envoi impossible pour le moment.');}});
+const sendLink=email=>fetch(BASE+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/espace-pro/'),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})}).then(async r=>{if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.msg||j.message||'Envoi impossible pour le moment.');}});
 const me=()=>api('/auth/v1/user');
 const logout=async()=>{try{await api('/auth/v1/logout',{method:'POST'});}catch{}write(null);location.reload();};
 
@@ -40,12 +40,31 @@ let validCache;
 const validated=()=>validCache??=api('/rest/v1/rpc/est_valide',{method:'POST',body:{}}).then(Boolean).catch(()=>false);
 
 // Enregistrement automatique d'une demande de devis quand le client est connecté (appelé par app.js).
+// Visiteur non connecté ou non validé : la demande est gardée dans ce navigateur (30 jours au plus) et rejoint le suivi
+// à l'ouverture de l'espace pro avec le même e-mail, pour que la première demande n'y manque pas.
+const PRO='bbd-pro',WAIT='bbd-demande',DAYS30=30*864e5;
+const recall=k=>{try{const d=JSON.parse(localStorage.getItem(k)||'null');if(d&&Date.now()-d.le<DAYS30)return d;localStorage.removeItem(k);}catch{}return null;};
+const forget=k=>{try{localStorage.removeItem(k);}catch{}};
+const create=async body=>{const rows=await api('/rest/v1/requests',{method:'POST',prefer:'return=representation',body});return rows&&rows[0];};
 async function record(form){
- if(!configured||!(await session())||!(await validated()))return null;
+ if(!configured)return null;
+ const body=payload(form);
+ if(!(await session())||!(await validated())){
+  if(form.dataset.preview!=='true')try{localStorage.setItem(WAIT,JSON.stringify({le:Date.now(),email:form.elements.namedItem('email').value.trim().toLowerCase(),body}));}catch{}
+  return null;
+ }
+ return create(body);
+}
+async function recordWaiting(user){
+ const w=recall(WAIT);if(!w||w.email!==String(user.email).toLowerCase())return;
+ forget(WAIT);try{await create(w.body);}catch{try{localStorage.setItem(WAIT,JSON.stringify(w));}catch{}}
+}
+function payload(form){
  const v=n=>(form.elements.namedItem(n)?.value||'').trim()||null;
  const q=Number(v('quantite'));
- const rows=await api('/rest/v1/requests',{method:'POST',prefer:'return=representation',body:{profil:v('profil'),famille:v('famille'),objet:v('objet'),produit:v('produit'),version:v('version'),coloris:v('coloris'),quantite:Number.isInteger(q)&&q>0?q:null,structure:v('structure'),message:v('message'),utiliser_cagnotte:Boolean(form.elements.namedItem('cagnotte')?.checked)}});
- return rows&&rows[0];
+ // La sélection de produits et son total sont joints au message (aucune colonne supplémentaire).
+ const message=[v('selection')&&'Sélection :\n'+v('selection')+'\nTotal indicatif : '+v('total'),v('message')].filter(Boolean).join('\n\n').slice(0,5000)||null;
+ return {profil:v('profil'),famille:v('famille'),objet:v('objet'),produit:v('produit'),version:v('version'),coloris:v('coloris'),quantite:Number.isInteger(q)&&q>0?q:null,structure:v('structure'),message,utiliser_cagnotte:Boolean(form.elements.namedItem('cagnotte')?.checked)};
 }
 window.bbdEspace={configured,record,signedIn:async()=>Boolean(configured&&await session())};
 
@@ -54,16 +73,17 @@ const quote=document.querySelector('#quote-form');
 if(quote&&configured)(async()=>{if(!(await session())||!(await validated()))return;try{const u=await me();const mail=quote.elements.namedItem('email');if(mail&&!mail.value)mail.value=u.email;const hint=document.querySelector('.espace-hint');if(hint){hint.querySelector('strong').textContent=u.email;hint.hidden=false;}}catch{}})();
 
 // ---------------------------------------------------------------------------
-// Pages Espace pro (client et administration)
+// Page Espace pro (la gestion est dans /admin/)
 // ---------------------------------------------------------------------------
 const root=document.querySelector('[data-espace]');
 if(!root)return;
-const mode=root.dataset.espace;
+
 const show=state=>root.querySelectorAll('[data-state]').forEach(p=>p.hidden=p.dataset.state!==state);
 const flash=(msg,kind='')=>{const f=root.querySelector('.espace-flash');f.textContent=msg;f.dataset.kind=kind;f.hidden=!msg;};
 if(!configured){show('off');return;}
 
 const loginForm=root.querySelector('.espace-login');
+if(loginForm&&recall(PRO)?.email)loginForm.elements.email.value=recall(PRO).email;
 loginForm?.addEventListener('submit',async e=>{
  e.preventDefault();const email=loginForm.elements.email.value.trim();const btn=loginForm.querySelector('button');
  if(!loginForm.reportValidity())return;btn.disabled=true;flash('');
@@ -93,7 +113,7 @@ function cagnotteNode(r){
 function requestCard(r){
  return el('article',{class:'espace-card'},
   el('header',{class:'espace-card-head'},el('div',{},el('p',{class:'espace-ref',text:r.reference}),el('h3',{text:r.objet||r.produit||'Demande de devis'}),el('p',{class:'espace-date',text:'Envoyée le '+date(r.created_at)})),el('span',{class:'espace-badge','data-status':r.status,text:STATUS[r.status]||r.status})),
-  timeline(r),details(r),
+  timeline(r),details(r),r.message?el('p',{class:'espace-message',text:r.message}):null,
   r.amount_ttc!=null?el('p',{class:'espace-amount'},'Montant du devis : ',el('strong',{text:money(r.amount_ttc)+' TTC'})):null,
   cagnotteNode(r),
   r.note?el('p',{class:'espace-note'},el('strong',{text:'Message de BBD : '}),r.note):null,
@@ -113,10 +133,16 @@ async function parrainView(){
   p.note?el('p',{class:'espace-note'},el('strong',{text:'Message de BBD : '}),p.note):null));
  box.hidden=false;
 }
+// Informations déjà données dans la demande de devis : reprises dans la demande d'accès.
+function prefillAccess(form,user){
+ const d=recall(PRO);if(!d||d.email!==String(user.email).toLowerCase())return;
+ const profil={eleveurs:'eleveur',clubs:'club',evenements:'organisateur',autre:'autre'}[d.profil];
+ for(const [n,val]of [['nom',d.nom],['structure',d.structure],['profil',profil],['telephone',d.telephone],['site',d.site]]){const f=form.elements.namedItem('acces-'+n);if(f&&val&&!f.value)f.value=val;}
+}
 async function accessGate(user){
  if(await validated())return true;
  const rows=await api('/rest/v1/membres?select=statut,note');const m=rows&&rows[0];
- if(!m){const form=root.querySelector('.espace-access');form.elements.email.value=user.email;show('access');return false;}
+ if(!m){const form=root.querySelector('.espace-access');form.elements.email.value=user.email;prefillAccess(form,user);show('access');return false;}
  if(m.statut==='refuse'){const n=root.querySelector('.espace-refused-note');if(m.note){n.textContent='Message de BBD : '+m.note;n.hidden=false;}show('refused');return false;}
  show('pending');return false;
 }
@@ -128,13 +154,14 @@ accessForm?.addEventListener('submit',async e=>{
   await api('/rest/v1/membres',{method:'POST',prefer:'return=minimal',body:{nom:v('acces-nom'),structure:v('acces-structure'),profil:v('acces-profil'),telephone:v('acces-telephone'),site:v('acces-site')}});
   // Copie par e-mail à BBD via Netlify Forms (site publié uniquement) ; un échec n'empêche pas la demande.
   if(accessForm.hasAttribute('data-netlify'))fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(accessForm)).toString()}).catch(()=>{});
-  show('pending');window.scrollTo({top:root.offsetTop-90});
+  forget(PRO);show('pending');window.scrollTo({top:root.offsetTop-90});
  }catch(err){flash(/duplicate|unique/i.test(err.message)?'Une demande d’accès existe déjà pour cette adresse.':err.message,'error');}
  finally{btn.disabled=false;}
 });
 async function clientView(){
  const user=await me();root.querySelectorAll('.espace-user').forEach(n=>n.textContent=user.email);
  if(!(await accessGate(user)))return;
+ forget(PRO);await recordWaiting(user);
  const list=await api('/rest/v1/requests?select=*&order=created_at.desc');
  const box=root.querySelector('.espace-list');box.replaceChildren();
  const open=list.filter(r=>!['livree','annulee'].includes(r.status)).length;
@@ -142,86 +169,16 @@ async function clientView(){
  root.querySelector('.espace-empty').hidden=list.length>0;
  list.forEach(r=>box.append(requestCard(r)));
  await parrainView();
+ const membre=(await api('/rest/v1/membres?select=*'))?.find(m=>m.user_id===user.id)||null;
+ window.bbdPro?.({root,api,el,money,date,membre,email:user.email});
  show('dashboard');
-}
-
-function adminRow(r){
- const status=el('select',{'aria-label':'Statut de '+r.reference},Object.entries(STATUS).map(([k,t])=>{const o=el('option',{value:k,text:t});if(k===r.status)o.selected=true;return o;}));
- const amount=el('input',{type:'number',min:'0',step:'0.01',value:r.amount_ttc??'','aria-label':'Montant TTC'});
- const tracking=el('input',{type:'text',maxlength:'300',value:r.tracking||'',placeholder:'Numéro ou lien https:// de suivi','aria-label':'Suivi du colis'});
- const note=el('textarea',{maxlength:'2000',rows:'2',placeholder:'Message visible par le client','aria-label':'Message au client'});note.value=r.note||'';
- const pot=el('input',{type:'number',min:'0',step:'0.01',value:r.cagnotte_deduite??'','aria-label':'Cagnotte déduite'});
- const save=el('button',{type:'button',class:'btn',text:'Enregistrer'});const msg=el('span',{class:'espace-saved',role:'status'});
- save.addEventListener('click',async()=>{save.disabled=true;msg.textContent='';
-  try{await api('/rest/v1/requests?id=eq.'+encodeURIComponent(r.id),{method:'PATCH',prefer:'return=minimal',body:{status:status.value,amount_ttc:amount.value===''?null:Number(amount.value),tracking:tracking.value.trim()||null,note:note.value.trim()||null,cagnotte_deduite:pot.value===''?null:Number(pot.value)}});msg.textContent='Enregistré';}
-  catch(err){msg.textContent=err.message;}finally{save.disabled=false;}});
- return el('article',{class:'espace-card espace-card--admin','data-status':r.status},
-  el('header',{class:'espace-card-head'},el('div',{},el('p',{class:'espace-ref',text:r.reference+' · '+date(r.created_at)}),el('h3',{text:r.objet||r.produit||'Demande de devis'}),el('p',{class:'espace-date',text:r.client_email+(r.structure?' · '+r.structure:'')})),el('span',{class:'espace-badge','data-status':r.status,text:STATUS[r.status]})),
-  details(r),r.utiliser_cagnotte?el('p',{class:'espace-flag',text:'Souhaite utiliser sa cagnotte de parrainage'}):null,r.message?el('p',{class:'espace-message',text:r.message}):null,
-  el('div',{class:'espace-admin-form'},el('label',{},'Statut',status),el('label',{},'Montant TTC (€)',amount),el('label',{},'Suivi du colis',tracking),el('label',{},'Cagnotte déduite (€)',pot),el('label',{class:'full'},'Message au client',note),el('div',{class:'espace-admin-actions'},save,msg)));
-}
-function parrainRow(p){
- const statut=el('select',{'aria-label':'Statut du code '+p.code},[['actif','Actif'],['suspendu','Suspendu']].map(([k,t])=>{const o=el('option',{value:k,text:t});if(k===p.statut)o.selected=true;return o;}));
- const pot=el('input',{type:'number',min:'0',step:'0.01',value:p.cagnotte,'aria-label':'Cagnotte de '+p.code});
- const note=el('input',{type:'text',maxlength:'1000',value:p.note||'',placeholder:'Message visible par le professionnel','aria-label':'Message pour '+p.code});
- const save=el('button',{type:'button',class:'btn',text:'Enregistrer'});const msg=el('span',{class:'espace-saved',role:'status'});
- save.addEventListener('click',async()=>{if(!pot.reportValidity())return;save.disabled=true;msg.textContent='';
-  try{await api('/rest/v1/parrainages?id=eq.'+encodeURIComponent(p.id),{method:'PATCH',prefer:'return=minimal',body:{statut:statut.value,cagnotte:Number(pot.value||0),note:note.value.trim()||null}});msg.textContent='Enregistré';}
-  catch(err){msg.textContent=err.message;}finally{save.disabled=false;}});
- return el('article',{class:'espace-parrain-row'},el('div',{},el('p',{class:'espace-parrain-code',text:p.code}),el('p',{class:'espace-date',text:p.email})),el('label',{},'Statut',statut),el('label',{},'Cagnotte (€)',pot),el('label',{class:'wide'},'Message',note),el('div',{class:'espace-admin-actions'},save,msg));
-}
-const MEMBRE={en_attente:'En attente',valide:'Validé',refuse:'Refusé'};
-function membreRow(m){
- const statut=el('select',{'aria-label':'Accès de '+m.email},Object.entries(MEMBRE).map(([k,t])=>{const o=el('option',{value:k,text:t});if(k===m.statut)o.selected=true;return o;}));
- const note=el('input',{type:'text',maxlength:'1000',value:m.note||'',placeholder:'Message visible par le professionnel (motif d’un refus…)','aria-label':'Message pour '+m.email});
- const save=el('button',{type:'button',class:'btn',text:'Enregistrer'});const msg=el('span',{class:'espace-saved',role:'status'});
- const badge=el('span',{class:'espace-badge','data-status':m.statut,text:MEMBRE[m.statut]});
- save.addEventListener('click',async()=>{save.disabled=true;msg.textContent='';
-  try{await api('/rest/v1/membres?user_id=eq.'+encodeURIComponent(m.user_id),{method:'PATCH',prefer:'return=minimal',body:{statut:statut.value,note:note.value.trim()||null}});m.statut=statut.value;badge.dataset.status=m.statut;badge.textContent=MEMBRE[m.statut];msg.textContent='Enregistré';}
-  catch(err){msg.textContent=err.message;}finally{save.disabled=false;}});
- const PROFIL={eleveur:'Éleveur',club:'Club',organisateur:'Organisateur',partenaire:'Partenaire',autre:'Autre structure'};
- const facts=[PROFIL[m.profil]||m.profil,m.telephone,m.site].filter(Boolean).join(' · ');
- return el('article',{class:'espace-parrain-row espace-membre-row'},
-  el('div',{},el('p',{class:'espace-membre-name',text:m.structure}),el('p',{class:'espace-date',text:m.nom+' · '+m.email}),facts?el('p',{class:'espace-date',text:facts}):null,el('p',{class:'espace-date',text:'Demande du '+date(m.created_at)}),badge),
-  el('label',{},'Accès',statut),el('label',{class:'wide'},'Message',note),el('div',{class:'espace-admin-actions'},save,msg));
-}
-async function adminMembres(){
- const box=root.querySelector('.espace-membres-admin');if(!box)return;
- let rows;try{rows=await api('/rest/v1/membres?select=*&order=created_at.desc');}catch{box.replaceChildren(el('p',{class:'espace-flash',text:'Demandes d’accès indisponibles : exécutez la dernière version de supabase/schema.sql.'}));return;}
- rows.sort((a,b)=>(a.statut==='en_attente'?0:1)-(b.statut==='en_attente'?0:1));
- const waiting=rows.filter(m=>m.statut==='en_attente').length;
- box.replaceChildren(el('p',{class:'espace-count',text:waiting?waiting+' demande'+(waiting>1?'s':'')+' en attente de validation':'Aucune demande en attente'}),...rows.map(membreRow));
-}
-async function adminParrains(){
- const box=root.querySelector('.espace-parrain-admin');if(!box)return;
- let rows;try{rows=await api('/rest/v1/parrainages?select=*&order=created_at.desc');}catch{box.replaceChildren(el('p',{class:'espace-flash',text:'Codes de parrainage indisponibles : exécutez la dernière version de supabase/schema.sql.'}));return;}
- const email=el('input',{type:'email',required:true,maxlength:'200',placeholder:'adresse@exemple.fr'});
- const code=el('input',{type:'text',required:true,maxlength:'30',pattern:'[A-Za-z0-9\\-]{3,30}',placeholder:'ELEVAGE-DES-PLAINES',title:'3 à 30 caractères : lettres, chiffres et tirets'});
- const pot=el('input',{type:'number',min:'0',step:'0.01',value:'0'});
- const add=el('button',{type:'submit',class:'btn',text:'Créer le code'});const msg=el('span',{class:'espace-saved',role:'status'});
- const form=el('form',{class:'espace-parrain-new'},el('label',{},'E-mail du professionnel',email),el('label',{},'Code',code),el('label',{},'Cagnotte de départ (€)',pot),el('div',{class:'espace-admin-actions'},add,msg));
- const list=el('div',{class:'espace-parrain-rows'});
- const render=()=>list.replaceChildren(...(rows.length?rows.map(parrainRow):[el('p',{class:'espace-date',text:'Aucun code pour le moment.'})]));
- form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;add.disabled=true;msg.textContent='';
-  try{const created=await api('/rest/v1/parrainages',{method:'POST',prefer:'return=representation',body:{email:email.value.trim().toLowerCase(),code:code.value.trim().toUpperCase(),cagnotte:Number(pot.value||0)}});rows.unshift(created[0]);form.reset();render();msg.textContent='Code créé';}
-  catch(err){msg.textContent=/duplicate|unique/i.test(err.message)?'Ce code ou cette adresse a déjà un code.':err.message;}finally{add.disabled=false;}});
- box.replaceChildren(form,list);render();
-}
-async function adminView(){
- const user=await me();root.querySelectorAll('.espace-user').forEach(n=>n.textContent=user.email);
- const isAdmin=await api('/rest/v1/rpc/is_admin',{method:'POST',body:{}});
- if(!isAdmin){show('denied');return;}
- const list=await api('/rest/v1/requests?select=*&order=created_at.desc');
- const box=root.querySelector('.espace-list'),filter=root.querySelector('.espace-filter');
- const render=()=>{box.replaceChildren(...list.filter(r=>!filter.value||r.status===filter.value).map(adminRow));root.querySelector('.espace-count').textContent=`${list.length} demande${list.length>1?'s':''} au total`;};
- filter.addEventListener('change',render);render();await adminMembres();await adminParrains();show('dashboard');
 }
 
 (async()=>{
  if(linkError)flash('Le lien de connexion n’est plus valable. Demandez-en un nouveau.','error');
  if(!(await session())){show('login');return;}
  show('loading');
- try{await(mode==='admin'?adminView():clientView());}
+ try{await clientView();}
  catch(err){flash(err.message,'error');show(read()?'dashboard':'login');}
 })();
 })();
