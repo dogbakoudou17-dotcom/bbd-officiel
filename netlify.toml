@@ -35,3 +35,9 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Programme de parrainage fermé : l’ancienne adresse ramène à l’espace pro (sans effet quand la page existe).
+[[redirects]]
+  from = "/espace-pro/parrainage/*"
+  to = "/espace-pro/"
+  status = 302

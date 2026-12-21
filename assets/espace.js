@@ -124,7 +124,8 @@ async function parrainView(){
  const box=root.querySelector('.espace-parrain');if(!box)return;
  let rows;try{rows=await api('/rest/v1/parrainages?select=code,statut,cagnotte,note');}catch{return;}
  const p=rows&&rows[0];
- if(!p){box.replaceChildren(el('div',{class:'espace-parrain-none'},el('p',{},el('strong',{text:'Programme de parrainage. '}),'Partagez un code promo à votre nom : chaque achat de vos contacts sur bbd-officiel.fr alimente une cagnotte déduite de vos devis.'),el('a',{class:'btn outline',href:'/espace-pro/parrainage/#demande',text:'Demander mon code'})));box.hidden=false;return;}
+ if(!p){if(document.querySelector('a[href="/espace-pro/parrainage/"]')===null)return; // programme fermé : rien à proposer
+ box.replaceChildren(el('div',{class:'espace-parrain-none'},el('p',{},el('strong',{text:'Programme de parrainage. '}),'Partagez un code promo à votre nom : chaque achat de vos contacts sur bbd-officiel.fr alimente une cagnotte déduite de vos devis.'),el('a',{class:'btn outline',href:'/espace-pro/parrainage/#demande',text:'Demander mon code'})));box.hidden=false;return;}
  const copy=el('button',{type:'button',class:'btn outline',text:'Copier le code'});
  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.code);copy.textContent='Code copié';}catch{copy.textContent='Sélectionnez le code pour le copier';}setTimeout(()=>{copy.textContent='Copier le code';},2500);});
  box.replaceChildren(el('div',{class:'espace-parrain-card'},

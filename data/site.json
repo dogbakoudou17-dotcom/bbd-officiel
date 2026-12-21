@@ -1,7 +1,7 @@
 {
   "name": "BBD Officiel",
   "url": "",
-  "email": "bbdcollab@gmail.com",
+  "email": "bbdofficiel2.0@gmail.com",
   "phone": "07 87 51 68 06",
   "company": "NDH CONSULTING",
   "address": "8 impasse Beaudouin, 95200 Sarcelles, France",
@@ -11,15 +11,18 @@
   "vat": "TVA intracommunautaire : FR91885220830",
   "vatRate": 20,
   "vatRateConfirmed": true,
-  "privacyContact": "bbdcollab@gmail.com",
+  "privacyContact": "bbdofficiel2.0@gmail.com",
   "retention": "Demande sans suite : 3 ans au maximum après notre dernier échange. Compte de l’espace pro sans commande : 3 ans après votre dernière connexion. Commandes et documents comptables : 10 ans. Statistiques de fréquentation : 13 mois. Vous pouvez demander l’effacement plus tôt, sauf pour les documents que la loi nous oblige à conserver.",
-  "legalBasis": "Demandes de devis, commandes, espace pro et parrainage : mesures prises à votre demande avant un contrat, puis exécution de ce contrat (article 6.1.b du RGPD) ; si vous écrivez au nom d’une structure, notre intérêt légitime à répondre à son représentant (article 6.1.f). Vérification des accès, sécurité du site, gestion de l’équipe et mesure de fréquentation : intérêt légitime (article 6.1.f). Documents comptables : obligation légale (article 6.1.c).",
-  "recipients": "Vos informations sont destinées aux personnes habilitées chez BBD Officiel. Trois entreprises interviennent pour la partie technique : Netlify, Inc. (hébergement du site et réception des formulaires), Supabase Pte. Ltd. (comptes de l’espace pro, demandes enregistrées, statistiques et envoi du lien de connexion ; base de données hébergée à Paris) et Google (messagerie, lorsque vous nous écrivez par e-mail).",
+  "legalBasis": "Demandes de devis, commandes, espace pro et, le cas échéant, parrainage : mesures prises à votre demande avant un contrat, puis exécution de ce contrat (article 6.1.b du RGPD) ; si vous écrivez au nom d’une structure, notre intérêt légitime à répondre à son représentant (article 6.1.f). Vérification des accès, sécurité du site, gestion de l’équipe et mesure de fréquentation : intérêt légitime (article 6.1.f). Documents comptables : obligation légale (article 6.1.c).",
+  "recipients": "Vos informations sont destinées aux personnes habilitées chez BBD Officiel. Trois entreprises interviennent pour la partie technique : Netlify, Inc. (hébergement du site et réception des formulaires), Supabase Pte. Ltd. (comptes de l’espace pro, demandes enregistrées, statistiques ; base de données hébergée à Paris) et Google (messagerie : envoi du lien de connexion et échanges par e-mail).",
   "internationalTransfers": "Netlify et Google sont établis aux États-Unis et Supabase à Singapour : certaines informations peuvent donc être traitées ou consultées hors de l’Union européenne. Netlify déclare adhérer au cadre de protection des données UE–États-Unis (Data Privacy Framework) et recourir aux clauses contractuelles types de la Commission européenne. Supabase encadre ces accès par les mêmes clauses contractuelles types.",
   "rightsText": "Vous pouvez demander l’accès à vos informations, leur rectification, leur effacement, la limitation de leur utilisation ou leur portabilité, en écrivant à l’adresse ci-dessous. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (www.cnil.fr).",
-  "hostLegal": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis — support@netlify.com",
+  "hostLegal": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis — support@netlify.com. Netlify ne publie pas de numéro de téléphone.",
   "commercialContentApproved": false,
   "legalContentApproved": false,
   "formReceptionTested": false,
-  "launchChecksApproved": false
+  "launchChecksApproved": false,
+  "databaseHost": "Supabase Pte. Ltd., 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513 — privacy@supabase.com. Données hébergées à Paris (France).",
+  "salesTermsDate": "21 décembre 2026",
+  "parrainageOuvert": false
 }

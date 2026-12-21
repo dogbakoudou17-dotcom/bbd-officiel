@@ -36,4 +36,7 @@ assert(form.includes('name="version"'),'Version produit à transmettre');
 assert(form.includes('name="selection"')&&form.includes('id="catalogue-data"'),'Sélection de produits à transmettre');
 assert(form.includes('name="campagne"'),'Provenance QR à transmettre');
 if(form.includes('data-preview="true"'))assert(form.includes('disabled data-preview-submit'),'Envoi sans JS bloqué en aperçu');
+// Pages légales : présentes et reliées depuis chaque page.
+for(const p of ['mentions-legales','confidentialite','conditions-generales-de-vente'])assert(fs.existsSync(path.join(root,p,'index.html')),'Page légale absente : '+p);
+for(const file of files)if(!file.includes(path.sep+'admin'+path.sep)){const h=fs.readFileSync(file,'utf8');if(h.includes('<footer'))for(const p of ['/mentions-legales/','/conditions-generales-de-vente/','/confidentialite/'])assert(h.includes('href="'+p+'"'),file+' : lien légal absent '+p);}
 console.log(`${files.length} pages, ${links} liens et ressources internes valides ; titres, H1, tarifs HT/TTC et structure de devis vérifiés.`);

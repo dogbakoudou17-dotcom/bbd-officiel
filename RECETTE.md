@@ -279,3 +279,12 @@ Ce qui change :
 - Vérifié sur un PostgreSQL local avec des comptes fictifs, avant et après correction ; contenus piégés : aucune injection ; parcours complet dans l'atelier.
 - **Non testé** : vraie base Supabase, programmation nocturne de l'effacement (pg_cron), e-mails de connexion.
 - À faire par le propriétaire : envoi d'e-mails (SMTP) et anti-robot avant l'ouverture, durées de conservation à confirmer.
+
+## Partie légale prête pour le public — 21 décembre 2026
+
+- Conditions générales de vente ajoutées (`/conditions-generales-de-vente/`), liées depuis le pied de page, le formulaire de devis et les mentions légales. Vente aux professionnels et associations, sur devis ; tout ce qui dépend de la commande (délai, livraison, paiement) renvoie au devis.
+- Mentions légales : adresses complètes de Netlify et de Supabase (aucun des deux ne publie de numéro de téléphone).
+- Programme de parrainage fermé (`parrainageOuvert: false`) en attendant ses règles.
+- Adresse de contact : bbdofficiel2.0@gmail.com.
+- Version publique fabriquée à part avec `--production` : aucune mention provisoire, formules fictives absentes, contrôle des liens légaux ajouté à `npm run check`.
+- À valider par le propriétaire avant l’ouverture : texte des conditions de vente, preuves des allégations des friandises, nom « BB Bed Tetris », mentions légales de la boutique bbd-officiel.fr.
