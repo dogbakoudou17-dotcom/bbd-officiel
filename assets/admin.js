@@ -150,7 +150,7 @@ const filtrer=(rows,options,rendu,cherche)=>{
 A.vues.demandes=async()=>{
  const [rows,membres]=await Promise.all([toutLire('/rest/v1/requests?select=*&order=created_at.desc'),toutLire('/rest/v1/membres?select=email,structure,remise_pro')]);
  const fiche=r=>{
-  const s=choix(Object.entries(STATUT),r.status),m=nombre(r.amount_ttc),t=texte(r.tracking,{maxlength:'300',placeholder:'Numéro ou lien https://'}),c=nombre(r.cagnotte_deduite),n=zone(r.note,{maxlength:'2000',rows:'2'}),b=badge(STATUT[r.status],'s-'+r.status),pro=membres.find(x=>x.email===String(r.client_email).toLowerCase());
+  const s=choix(Object.entries(STATUT),r.status),m=nombre(r.amount_ttc),t=texte(r.tracking,{maxlength:'300',placeholder:'Numéro ou lien https://'}),c=nombre(r.cagnotte_deduite),n=zone(r.note,{maxlength:'2000',rows:'2'}),b=badge(STATUT[r.status],'s-'+r.status),pro=membres.find(x=>x.user_id===r.user_id);
   return el('article',{class:'carte'},el('header',{},el('div',{},el('h2',{text:r.objet||r.produit||'Demande de devis'}),el('p',{class:'discret',text:[r.reference,jour(r.created_at),r.client_email,r.structure].filter(Boolean).join(' · ')})),b),
    r.message&&el('p',{class:'message',text:r.message}),
    el('p',{class:'discret',text:[r.version,r.coloris,r.quantite&&'Quantité : '+r.quantite].filter(Boolean).join(' · ')}),

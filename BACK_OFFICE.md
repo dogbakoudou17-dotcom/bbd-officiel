@@ -43,11 +43,15 @@ Restent modifiables uniquement dans le code : la structure des pages, le logo et
 
 ## Statistiques et vie privée
 
-Mesure maison, sans cookie, sans adresse IP enregistrée, sans service extérieur. Un numéro tiré au hasard disparaît à la fermeture de l'onglet. Les visites des collaborateurs connectés ne sont pas comptées. Le visiteur peut refuser depuis la page Confidentialité. Conservation : 13 mois.
+Mesure maison, sans cookie, sans adresse IP enregistrée, sans service extérieur. Un numéro tiré au hasard disparaît à la fermeture de l'onglet. Les visites des collaborateurs connectés ne sont pas comptées. Le visiteur peut refuser depuis la page Confidentialité ; le refus agit aussitôt. Conservation : 13 mois.
+
+Effacement automatique chaque nuit (`purger()` dans `supabase/securite.sql`) : statistiques après 13 mois, demandes sans suite après 3 ans, comptes sans commande après 3 ans sans connexion, commandes après 10 ans. La base ne couvre ni les e-mails reçus ni les formulaires gardés par Netlify : les effacer à la main selon les mêmes durées.
+
+La mesure s’arrête d’elle-même à 2 000 pages vues par jour, pour protéger la base. Relever ce plafond dans `mesurer()` si le trafic réel s’en approche.
 
 ## Mise en service (une seule fois)
 
-1. **Base de données.** Suivre les étapes 1 à 4 de `ESPACE_PRO.md` (projet Supabase, région Europe). Exécuter `supabase/schema.sql`, **puis** `supabase/back-office.sql`.
+1. **Base de données.** Suivre les étapes 1 à 4 de `ESPACE_PRO.md` (projet Supabase, région Europe). Exécuter `supabase/schema.sql`, **puis** `supabase/back-office.sql`, **puis** `supabase/securite.sql` (après l’étape 2). Le tableau affiché à la fin doit indiquer « OK » partout. Si l’un des deux premiers fichiers est relancé, relancer aussi `securite.sql`.
 2. **Premier administrateur.** Dans *SQL Editor*, exécuter la dernière ligne de `supabase/back-office.sql`, sans les deux tirets, avec la bonne adresse e-mail. Ne pas enregistrer cette adresse dans le dépôt, qui est public.
 3. **Connexion.** Dans *Authentication* > *URL Configuration* > *Redirect URLs*, ajouter `https://bbd-officiel.netlify.app/admin/` en plus de `/espace-pro/`.
 4. **Bouton Publier.** Dans Netlify : *Build & deploy* > *Build hooks* > *Add build hook* (branche `main`). Copier l'adresse obtenue ; elle est secrète.

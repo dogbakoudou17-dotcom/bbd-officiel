@@ -2,6 +2,8 @@
 // Chargé avant app.js. La sélection reste dans le navigateur du visiteur jusqu'à l'envoi de la demande.
 (()=>{
 const KEY='bbd-selection',MAX=10000;
+// Informations mémorisées à la demande du visiteur : effacées au bout de 30 jours, quelle que soit la page ouverte.
+for(const k of ['bbd-pro','bbd-demande'])try{const d=JSON.parse(localStorage.getItem(k)||'null');if(d&&!(Date.now()-d.le<30*864e5))localStorage.removeItem(k);}catch{try{localStorage.removeItem(k);}catch{}}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const plain=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').toLowerCase().trim();
 const valid=i=>i&&/^[a-z0-9-]+$/.test(i.p)&&/^[a-z0-9-]+$/.test(i.o)&&Number.isInteger(i.n)&&i.n>0&&i.n<=MAX;
@@ -109,11 +111,11 @@ if(form&&box&&data){
  document.addEventListener('DOMContentLoaded',()=>{renderSelection();try{const t=sessionStorage.getItem('bbd-precisions');if(t&&!field('message').value){field('message').value=t.slice(0,1000);sessionStorage.removeItem('bbd-precisions');}}catch{}});
 }
 
-// Après l'envoi : mémorise de quoi préremplir l'espace pro (30 jours au plus), puis vide la sélection.
+// Après l'envoi, si la personne l'a demandé : mémorise de quoi préremplir l'espace pro (30 jours au plus), puis vide la sélection.
 // `add` sert aussi aux calculateurs de l'espace pro.
 window.bbdSelection={add,url:devisUrl,sent(form){
  const v=n=>(form.elements.namedItem(n)?.value||'').trim();
- try{localStorage.setItem('bbd-pro',JSON.stringify({le:Date.now(),email:v('email').toLowerCase(),nom:v('nom'),structure:v('structure'),profil:v('profil'),telephone:v('telephone'),site:v('identifiant')}));}catch{}
+ if(form.querySelector('#memoriser')?.checked)try{localStorage.setItem('bbd-pro',JSON.stringify({le:Date.now(),email:v('email').toLowerCase(),nom:v('nom'),structure:v('structure'),profil:v('profil'),telephone:v('telephone'),site:v('identifiant')}));}catch{}
  items=[];save();
 }};
 })();

@@ -80,7 +80,7 @@ Site réservé aux professionnels, atteint par QR code en salon ou par lien envo
 - **Catalogue** (`/solutions/` et pages de familles) : filtres et recherche par `assets/market.js`. Liens possibles : `/solutions/?q=parka`, `/solutions/recompenses/?type=oreilles`, `/solutions/?logo=1`. Sans JavaScript, toutes les fiches sont affichées.
 - **Ma sélection** : plusieurs produits, conservés dans le navigateur (`bbd-selection`). Total HT et TTC, quantités modifiables sur `/devis/`.
 - **Formulaire unique** `/devis/` : sélection (champs `selection` et `total`), structure, coordonnées. Sans sélection, le visiteur décrit son besoin.
-- **Suite dans l'espace pro** : après l'envoi, les informations sont gardées 30 jours au plus dans le navigateur (`bbd-pro`, `bbd-demande`) pour préremplir la demande d'accès avec le même e-mail. La première demande rejoint le suivi dès que BBD a validé l'accès. Depuis un autre appareil, la demande reste reçue par e-mail, mais le professionnel ressaisit ses informations.
+- **Suite dans l'espace pro** : après l'envoi, et seulement si la personne a coché « mémoriser », les informations sont gardées 30 jours au plus dans le navigateur (`bbd-pro`, `bbd-demande`) pour préremplir la demande d'accès avec le même e-mail. La première demande rejoint le suivi dès que BBD a validé l'accès. Depuis un autre appareil, la demande reste reçue par e-mail, mais le professionnel ressaisit ses informations.
 
 Styles : `assets/market.css`, chargé en dernier.
 
@@ -110,7 +110,7 @@ Deux visuels de campagne ont été créés avec l’outil ImageGen intégré, à
 - `assets/campagne-salon-bbd.jpg` : panorama d’un événement canin, sweat bleu et parka sombre ;
 - `assets/campagne-club-bbd.jpg` : préparation d’un chien en équipe, doudoune sans manches et sweat noir.
 
-Ces images sont identifiées sur le site comme des **mises en scène illustratives**. Elles ne doivent pas être présentées comme des réalisations client. Les fichiers ont été convertis en JPEG optimisés pour limiter leur poids sur mobile.
+Ces images sont identifiées sur le site comme des **images créées par IA (mises en scène)**. Elles ne doivent pas être présentées comme des réalisations client. Les fichiers ont été convertis en JPEG optimisés pour limiter leur poids sur mobile.
 
 L’accueil comporte désormais une narration photographique, un rail tactile de six produits, des apparitions progressives au défilement et un effet de profondeur léger sur les visuels. Tout le contenu reste accessible sans JavaScript. Les mouvements sont désactivés lorsque le navigateur indique une préférence de réduction des animations.
 

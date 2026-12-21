@@ -8,9 +8,11 @@ const lire=(s,k)=>{try{return s.getItem(k);}catch{return null;}},ecrire=(s,k,v)=
 const bouton=document.querySelector('[data-mesure]'),etat=document.querySelector('[data-mesure-etat]');
 const signal=navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
 const refus=()=>signal||lire(localStorage,'bbd-mesure')==='non';
+const oublier=()=>{for(const k of ['bbd-visite','bbd-source','bbd-campagne'])ecrire(sessionStorage,k,null);};
+if(refus())oublier();
 if(bouton){
- const dire=()=>{bouton.hidden=signal;bouton.textContent=refus()?'Accepter la mesure de fréquentation':'Refuser la mesure de fréquentation';etat.textContent=refus()?(signal?'Votre navigateur demande à ne pas être suivi : vos visites ne sont pas mesurées.':'Vos visites ne sont pas mesurées sur cet appareil.'):'Vos visites sont comptées de façon anonyme.';};
- bouton.addEventListener('click',()=>{ecrire(localStorage,'bbd-mesure',refus()?null:'non');dire();});dire();
+ const dire=()=>{bouton.hidden=signal;bouton.textContent=refus()?'Accepter la mesure de fréquentation':'Refuser la mesure de fréquentation';etat.textContent=refus()?(signal?'Votre navigateur demande à ne pas être suivi : vos visites ne sont pas mesurées.':'Vos visites ne sont pas mesurées sur cet appareil.'):'Vos visites sont comptées, sans vous identifier.';};
+ bouton.addEventListener('click',()=>{ecrire(localStorage,'bbd-mesure',refus()?null:'non');if(refus())oublier();dire();});dire();
 }
 // Non comptés : refus, robots, aperçu dans le back-office et collaborateurs connectés à /admin/.
 if(!BASE||!page||refus()||navigator.webdriver||window.top!==window||lire(localStorage,'bbd-admin-session'))return;
@@ -33,7 +35,7 @@ for(const t of ['pointerdown','keydown','pointermove'])addEventListener(t,()=>{a
 // Temps réellement passé : onglet visible et activité depuis moins d'une minute.
 setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-actif<60000)duree++;},1000);
 addEventListener('click',e=>{
- const b=e.target.closest?.('a,button,summary');if(!b||clics.length>=40)return;
+ const b=e.target.closest?.('a,button,summary');if(!b||clics.length>=40||b===bouton)return;
  if(b.closest('[data-espace]')&&!b.closest('.espace-box'))return; // aucun détail des dossiers clients
  const produit=b.closest('.pcard')?.querySelector('h3')?.textContent;
  const texte=court(b.getAttribute('aria-label')||b.innerText||b.querySelector('img')?.alt);
@@ -44,14 +46,15 @@ addEventListener('click',e=>{
 },true);
 if(page==='/merci/')actions.push(['demande','']);
 const envoyer=()=>{
+ if(refus())return; // refus exprimé pendant la visite : plus aucun envoi, même pour cette page
  const vuesTriees=[...vus].sort((a,b)=>a-b).map(i=>noms[i]).slice(0,30);
- const corps={id,visite,page,titre:court(document.title.replace(/ \| BBD Officiel$/,''),160),source,campagne,appareil,duree,profondeur,blocs:vuesTriees,clics,actions};
+ const corps={id,visite,page,titre:court(document.title.replace(/ \| BBD Officiel$/,''),160),source,campagne,appareil,duree,profondeur,blocs:vuesTriees,clics,actions:actions.slice(0,80)};
  const s=JSON.stringify({v:corps});if(s===envoye)return;envoye=s;
  fetch(BASE+'/rest/v1/rpc/mesurer',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json'},body:s}).catch(()=>{});
 };
 // Recherche tapée dans le catalogue, avec le nombre de résultats.
 const recherche=document.querySelector('[data-resultat]'),champ=document.querySelector('#mk-q');let attente;
-const noter=()=>{const mot=court(champ.value,40).toLowerCase();if(mot.length<3||location.pathname!=='/solutions/')return;const vide=!document.querySelector('[data-vide]').hidden;const x=actions.find(a=>a[0]==='recherche'&&(mot.startsWith(a[1])||a[1].startsWith(mot)));if(x){x[1]=mot;x[2]=vide?0:1;}else if(actions.length<30)actions.push(['recherche',mot,vide?0:1]);};
+const noter=()=>{const mot=court(champ.value,40).toLowerCase();if(mot.length<3||/@|(?:\d[ .-]?){6}/.test(mot)||location.pathname!=='/solutions/')return;const vide=!document.querySelector('[data-vide]').hidden;const x=actions.find(a=>a[0]==='recherche'&&(mot.startsWith(a[1])||a[1].startsWith(mot)));if(x){x[1]=mot;x[2]=vide?0:1;}else if(actions.length<30)actions.push(['recherche',mot,vide?0:1]);};
 if(recherche&&champ){champ.addEventListener('input',()=>{clearTimeout(attente);attente=setTimeout(noter,1200);});if(champ.value)setTimeout(noter,50);}
 setTimeout(envoyer,2500);setInterval(envoyer,30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')envoyer();});addEventListener('pagehide',envoyer);

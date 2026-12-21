@@ -93,7 +93,10 @@ function rpc(nom,body,u){
   case 'est_valide':return valide(u);
   case 'publier':{if(!d.a('publier'))throw refus('Vous n’avez pas le droit de publier.');const id=(bd.publications.at(-1)?.id||0)+1;bd.publications.push({id,note:body.note||null,created_at:maintenant(),created_by:u.email,contenu:bd.contenus.map(({type,cle,data,etat,ordre})=>({type,cle,data,etat,ordre:ordre??null}))});garder();return id;}
   case 'restaurer':{if(!d.admin)throw refus('Seul un administrateur peut revenir en arrière.');const p=bd.publications.find(x=>x.id===body.version);if(!p)throw refus('Publication introuvable.');bd.contenus=p.contenu.map(x=>({...x,updated_at:maintenant(),updated_by:u.email}));garder();return null;}
-  case 'mesurer':{const v=body.v||{};if(!v.id||!/^\/[a-z0-9/_.-]*$/.test(v.page||''))return null;const a=bd.visites.find(x=>x.id===v.id);if(a)Object.assign(a,v);else bd.visites.push({...v,arrivee:maintenant()});garder();return null;}
+  case 'mesurer':{const v=body.v||{};if(!v.id||!/^\/[a-z0-9/_.-]*$/.test(v.page||''))return null;
+   // Mêmes contrôles de forme que visite_conforme() dans supabase/securite.sql.
+   const s=x=>typeof x==='string',l=Array.isArray;if(!l(v.blocs)||!l(v.clics)||!l(v.actions)||!v.blocs.every(s)||!v.clics.every(c=>l(c)&&s(c[0])&&s(c[1]))||!v.actions.every(a=>l(a)&&['selection','demande','recherche'].includes(a[0])&&s(a[1])))return null;
+   const a=bd.visites.find(x=>x.id===v.id);if(a)Object.assign(a,v);else bd.visites.push({...v,arrivee:maintenant()});garder();return null;}
  }
  throw erreur(404,'Fonction inconnue');
 }

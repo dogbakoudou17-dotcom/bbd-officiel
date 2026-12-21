@@ -62,7 +62,7 @@ Suite possible : relier automatiquement les commandes Shopify au crédit de la c
 
 0. Si le schéma a déjà été exécuté avant l'ajout du parrainage, il suffit de le réexécuter en entier : il est conçu pour être relancé sans perte.
 1. **Créer le projet Supabase** (offre gratuite) : sur https://supabase.com, cliquer sur *Start your project*, se connecter, puis *New project*. Choisir la région **Europe (Paris ou Francfort)** et noter le mot de passe de la base dans un gestionnaire de mots de passe.
-2. **Créer les tables** : dans le projet, ouvrir *SQL Editor*, puis *New query*. Coller le contenu de `supabase/schema.sql`. Cliquer sur *Run*. Exécuter ensuite `supabase/back-office.sql` de la même façon ; le premier administrateur est expliqué dans `BACK_OFFICE.md`.
+2. **Créer les tables** : dans le projet, ouvrir *SQL Editor*, puis *New query*. Coller le contenu de `supabase/schema.sql`. Cliquer sur *Run*. Exécuter ensuite `supabase/back-office.sql`, puis `supabase/securite.sql`, de la même façon ; le premier administrateur est expliqué dans `BACK_OFFICE.md`.
 3. **Régler la connexion** : ouvrir *Authentication*, puis *URL Configuration*.
    - *Site URL* : `https://bbd-officiel.netlify.app/espace-pro/`
    - *Redirect URLs* : ajouter `https://bbd-officiel.netlify.app/espace-pro/` et `https://bbd-officiel.netlify.app/admin/`. Ajouter plus tard les mêmes adresses sur le domaine définitif.

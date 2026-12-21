@@ -271,3 +271,11 @@ Ce qui change :
 - **Non testé** : vraie base Supabase, e-mails de connexion, bouton « Publier » sur Netlify.
 - La remise personnelle d'un professionnel ne s'ajoute pas aux articles déjà remisés dans les calculateurs : règle de cumul à confirmer par le propriétaire.
 - Sécurité : les contenus du back-office sont neutralisés à l'entrée (`contenu.mjs`). Essai avec des contenus piégés dans tous les champs : aucune injection sur 46 pages.
+
+## Sécurité et données personnelles — 21 décembre 2026
+
+- Base (`supabase/securite.sql`) : demande impossible au nom d'un autre client, back-office refusé aux sessions ouvertes par mot de passe, mesure contrôlée et plafonnée, contenus programmés cachés au public, droits réduits au nécessaire, effacement automatique.
+- Site : refus de la mesure immédiat, mémorisation facultative des coordonnées, page Confidentialité complétée, mention « Image créée par IA · mise en scène » visible aussi sur mobile, une seule adresse Supabase autorisée.
+- Vérifié sur un PostgreSQL local avec des comptes fictifs, avant et après correction ; contenus piégés : aucune injection ; parcours complet dans l'atelier.
+- **Non testé** : vraie base Supabase, programmation nocturne de l'effacement (pg_cron), e-mails de connexion.
+- À faire par le propriétaire : envoi d'e-mails (SMTP) et anti-robot avant l'ouverture, durées de conservation à confirmer.

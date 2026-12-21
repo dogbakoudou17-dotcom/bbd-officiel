@@ -34,10 +34,11 @@ const carte=(titre,aide,...k)=>el('section',{class:'bloc'},el('h2',{text:titre})
 A.vues.stats=async(jours='30',...chemin)=>{
  const n=Number(jours)||30,fin=Date.now(),debut=new Date();debut.setHours(0,0,0,0);debut.setDate(debut.getDate()-n+1);
  const avantDebut=new Date(debut-n*864e5),tout=await A.toutLire('/rest/v1/visites?select=visite,page,titre,source,campagne,appareil,arrivee,duree,profondeur,blocs,clics,actions&order=arrivee.asc&arrivee=gte.'+avantDebut.toISOString());
+ const liste=x=>Array.isArray(x)?x:[];for(const x of tout){x.blocs=liste(x.blocs).filter(s=>typeof s==='string');x.clics=liste(x.clics).filter(c=>Array.isArray(c)&&c.every(t=>typeof t==='string'));x.actions=liste(x.actions).filter(a=>Array.isArray(a)&&typeof a[0]==='string');}
  const v=tout.filter(x=>new Date(x.arrivee)>=debut),avant=tout.filter(x=>new Date(x.arrivee)<debut),visites=parVisite(v),vAvant=parVisite(avant);
  const sel=choix(PERIODES,String(n),{'aria-label':'Période'}),page=chemin.length?'/'+chemin.join('/'):null;sel.addEventListener('change',()=>{location.hash='stats/'+sel.value+(page?page:'');});
  const nomP=u=>A.nomPage(u);
- if(!v.length)return [A.tete('Statistiques','Trafic du site, mesuré sans cookie ni donnée personnelle.',sel),A.vide('Aucune visite mesurée sur cette période. Les premières données arrivent dès qu’un visiteur ouvre le site en ligne.')];
+ if(!v.length)return [A.tete('Statistiques','Trafic du site, mesuré sans cookie, sans nom ni adresse e-mail.',sel),A.vide('Aucune visite mesurée sur cette période. Les premières données arrivent dès qu’un visiteur ouvre le site en ligne.')];
  if(page)return detail(page,v,visites,sel,n,nomP);
  const evol=(a,b)=>!b?'pas de comparaison':a===b?'stable':(a>b?'+':'−')+Math.abs(Math.round((a-b)/b*100))+' % par rapport à la période précédente';
  const actions=v.flatMap(x=>x.actions.map(a=>[...a])),dem=m=>[...m.values()].filter(l=>l.some(x=>x.actions.some(a=>a[0]==='demande'))).length,temps=m=>moyenne([...m.values()].map(l=>l.reduce((s,x)=>s+x.duree,0)));
@@ -56,7 +57,7 @@ A.vues.stats=async(jours='30',...chemin)=>{
  const prod=compter(v.filter(x=>x.page.startsWith('/produits/')).map(x=>x.page)).slice(0,10).map(([u,c])=>({t:nomP(u).replace(/^Fiche : /,''),id:u,v:c,s:pluriel(actions.filter(a=>a[0]==='selection'&&'/produits/'+a[1]+'/'===u).length,'ajout')+' à la sélection'}));
  const rech=new Map();actions.filter(a=>a[0]==='recherche').forEach(([,m,r])=>{const x=rech.get(m)||{v:0,z:0};x.v++;if(!r)x.z++;rech.set(m,x);});const recherches=[...rech].sort((a,b)=>b[1].v-a[1].v).slice(0,12).map(([t,x])=>({t,v:x.v,s:x.z?'sans résultat':''}));
  const csv=()=>{const q=x=>'"'+String(x).replace(/"/g,'""')+'"',l=[['Page','Adresse','Vues','Temps moyen (s)','Part lue (%)','Dernière page'],...pages.map(p=>[nomP(p.u),p.u,p.c,Math.round(p.d),Math.round(p.p),p.s])].map(r=>r.map(q).join(';')).join('\r\n');const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+l],{type:'text/csv'})),download:'bbd-pages-'+jourCle(fin)+'.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
- return [A.tete('Statistiques','Trafic du site, mesuré sans cookie ni donnée personnelle. Vos propres visites ne sont pas comptées quand vous êtes connecté ici.',sel,bouton('Télécharger les pages (CSV)',csv,{cls:'b--clair'})),
+ return [A.tete('Statistiques','Trafic du site, mesuré sans cookie, sans nom ni adresse e-mail. Vos propres visites ne sont pas comptées quand vous êtes connecté ici.',sel,bouton('Télécharger les pages (CSV)',csv,{cls:'b--clair'})),
   el('div',{class:'tuiles'},kpi(tot.toLocaleString('fr-FR'),'visites',evol(tot,vAvant.size)),kpi(v.length.toLocaleString('fr-FR'),'pages vues',evol(v.length,avant.length)),kpi(duree(temps(visites)),'temps moyen par visite',evol(Math.round(temps(visites)),Math.round(temps(vAvant)))),kpi(dem(visites).toLocaleString('fr-FR'),'visites avec une demande envoyée',evol(dem(visites),dem(vAvant)))),
   carte(groupe>1?'Visites par semaine':'Visites par jour',null,courbe(pts,'Visites')),
   carte('Pages les plus ouvertes','Ouvrez une page pour voir jusqu’où elle est lue et ce qui y est cliqué.',tableau),

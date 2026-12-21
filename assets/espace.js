@@ -40,7 +40,7 @@ let validCache;
 const validated=()=>validCache??=api('/rest/v1/rpc/est_valide',{method:'POST',body:{}}).then(Boolean).catch(()=>false);
 
 // Enregistrement automatique d'une demande de devis quand le client est connecté (appelé par app.js).
-// Visiteur non connecté ou non validé : la demande est gardée dans ce navigateur (30 jours au plus) et rejoint le suivi
+// Visiteur non connecté ou non validé : si la personne coche « Mémoriser », la demande est gardée dans ce navigateur (30 jours au plus) et rejoint le suivi
 // à l'ouverture de l'espace pro avec le même e-mail, pour que la première demande n'y manque pas.
 const PRO='bbd-pro',WAIT='bbd-demande',DAYS30=30*864e5;
 const recall=k=>{try{const d=JSON.parse(localStorage.getItem(k)||'null');if(d&&Date.now()-d.le<DAYS30)return d;localStorage.removeItem(k);}catch{}return null;};
@@ -50,7 +50,7 @@ async function record(form){
  if(!configured)return null;
  const body=payload(form);
  if(!(await session())||!(await validated())){
-  if(form.dataset.preview!=='true')try{localStorage.setItem(WAIT,JSON.stringify({le:Date.now(),email:form.elements.namedItem('email').value.trim().toLowerCase(),body}));}catch{}
+  if(form.dataset.preview!=='true'&&form.querySelector('#memoriser')?.checked)try{localStorage.setItem(WAIT,JSON.stringify({le:Date.now(),email:form.elements.namedItem('email').value.trim().toLowerCase(),body}));}catch{}
   return null;
  }
  return create(body);

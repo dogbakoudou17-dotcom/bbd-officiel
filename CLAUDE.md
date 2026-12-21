@@ -28,7 +28,7 @@ Le projet n’a aucune dépendance npm externe. Node.js suffit. Le site est stat
 - La page « Qui sommes-nous ? » (`/qui-sommes-nous/`, l'ancienne `/a-propos/` y redirige) reprend le récit et les photos de bbd-officiel.fr/pages/qui-sommes-nous avec l'accord du propriétaire. Ne rien ajouter au parcours de Hamady qui ne figure pas dans un texte transmis. Les produits vendus seulement sur la boutique BBD Paris (sofas, peluches, livraisons Mondial Relay/Chronopost) ne sont pas présentés ici.
 - Les engagements affichés (sans engagement, aucun paiement en ligne, prix HT/TTC, logo sur les textiles) sont des faits établis : n’en ajouter aucun (délai, livraison offerte, avis, garantie) sans confirmation du propriétaire.
 - `assets/app.js` contient les interactions progressives, filtres, devis, calculs et animations.
-- Back-office des collaborateurs (`/admin/`) : `assets/admin*.js`, `contenu.mjs`, `supabase/back-office.sql`, `netlify/functions/`, guide `BACK_OFFICE.md`, essai par `npm run atelier`. Il est distinct de l’espace des professionnels : ne jamais mélanger les deux accès.
+- Back-office des collaborateurs (`/admin/`) : `assets/admin*.js`, `contenu.mjs`, `supabase/back-office.sql`, `supabase/securite.sql` (toujours exécuté en dernier), `netlify/functions/`, guide `BACK_OFFICE.md`, essai par `npm run atelier`. Il est distinct de l’espace des professionnels : ne jamais mélanger les deux accès.
 - Espace pro (`/espace-pro/`) : `assets/espace.js` et `assets/pro.js` + `supabase/schema.sql`, configuration par les variables d’environnement `SUPABASE_URL` et `SUPABASE_ANON_KEY` (jamais dans le dépôt, jamais la clé `service_role`). Voir `ESPACE_PRO.md`. Programme de parrainage : page `/espace-pro/parrainage/`, table `parrainages` ; ne jamais annoncer de taux, de montant ni d'avantage acheteur tant que BBD ne les a pas fixés. Le DOM de l’espace est construit avec `textContent` : ne jamais y injecter de HTML issu des données.
 - `dist/` est généré par `npm run build`. Ne jamais modifier `dist/` à la main.
 
@@ -41,7 +41,7 @@ Après toute modification, exécuter `npm run build`, `npm run check` et `node -
 - Ne jamais inventer un produit, un tarif, une taille, un délai, une certification, une livraison, un témoignage ou une réalisation.
 - **Règle des prix (propriétaire, 11/10/2026) : tous les prix transmis sont TTC.** Ils sont enregistrés tels quels (TTC) dans `data/products.json` ; le HT est calculé par `pricing.mjs` avec le taux de `data/site.json`. Ne jamais saisir un HT dans les données.
 - Les trois formules sont fictives et doivent rester clairement présentées comme des exemples tant qu’elles ne sont pas validées.
-- Les deux images `campagne-*.jpg` sont des mises en scène générées à partir des produits. Conserver la mention visible « Mise en scène illustrative » ; ne pas les présenter comme des réalisations client.
+- Les deux images `campagne-*.jpg` sont des mises en scène générées à partir des produits. Conserver la mention visible « Image créée par IA · mise en scène », y compris sur mobile ; ne pas les présenter comme des réalisations client.
 - Préserver les logos et photographies fournis. Ne pas remplacer silencieusement un fichier original.
 - Une fiche sans photo exploitable affiche « Photo à venir ». La doudoune sans manches Bac a reçu ses photos le 11/10/2026.
 - La doudoune d'abord nommée « rétro-réfléchissante » s'appelle désormais « Doudoune sans manches rétro » selon le propriétaire : ne lui attribuer aucune propriété réfléchissante, de protection ou de certification sans preuve fournisseur.
