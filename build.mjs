@@ -437,7 +437,7 @@ page('/404.html','Page introuvable','Retrouvez les catalogues et univers BBD Off
 fs.writeFileSync(path.join(dist,'robots.txt'),preview?'User-agent: *\nDisallow: /\n':`User-agent: *\nAllow: /\nSitemap: ${config.url.replace(/\/$/,'')}/sitemap.xml\n`);
 const indexable=pages.filter(p=>!['/404.html','/merci/','/apercu/','/espace-pro/'].includes(p));
 fs.writeFileSync(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${config.url?indexable.map(p=>`<url><loc>${esc(config.url.replace(/\/$/,'')+p)}</loc></url>`).join(''):''}</urlset>`);
-fs.writeFileSync(path.join(dist,'_redirects'),'/a-propos/ /qui-sommes-nous/ 301\n/produits/bb-bed-100x150/ /solutions/accessoires/ 301\n/catalogue/ /solutions/ 301\n/demander-un-devis/ /devis/ 301\n/espace-pro/admin/ /admin/ 301\n'+retires.map(p=>`/produits/${p.id}/ /solutions/${p.family}/ 301\n`).join('')+'/* /404.html 404\n');
+fs.writeFileSync(path.join(dist,'_redirects'),'/a-propos/ /qui-sommes-nous/ 301\n/produits/bb-bed-100x150/ /solutions/accessoires/ 301\n/catalogue/ /solutions/ 301\n/demander-un-devis/ /devis/ 301\n/espace-pro/admin/ /admin/ 301\n'+retires.map(p=>`/produits/${p.id}/ /solutions/${p.family}/ 301\n`).join('')+(config.parrainageOuvert===false?'/espace-pro/parrainage/* /espace-pro/ 302\n':'')+'/* /404.html 404\n');
 
 // ---------------------------------------------------------------------------
 // Back-office (/admin/) : coquille seule, les écrans et les droits sont gérés par assets/admin.js et Supabase.
