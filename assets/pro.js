@@ -135,7 +135,7 @@ $('[data-calculateurs]').append(
  av.append(el('h3',{class:'pro-titre',text:'Offres réservées'}),rows.length?el('ul',{class:'pro-offres'},rows.map(a=>el('li',{},el('h4',{text:a.titre}),a.description&&el('p',{text:a.description}),a.code&&el('p',{},'Code à indiquer dans votre demande\u00a0: ',el('strong',{class:'pro-code',text:a.code})),a.fin&&el('p',{class:'espace-date',text:'Jusqu’au '+date(a.fin)})))):el('p',{class:'calc-aide',text:'Aucune offre réservée en ce moment. Elles apparaîtront ici.'}));
  const promos=produits.filter(p=>p.offres.some(promo));
  if(promos.length)av.append(el('h3',{class:'pro-titre',text:'Articles en promotion'}),el('ul',{class:'pro-offres'},promos.map(p=>{const o=p.offres.find(promo);return el('li',{},el('h4',{},el('a',{href:'/produits/'+p.id+'/',text:p.nom})),el('p',{},o.nom+' : ',el('del',{text:money(o.avant)}),' ',el('strong',{text:money(o.lot)+' TTC'}),o.pack>1?' le lot de '+o.pack:''));})));
- av.append(el('h3',{class:'pro-titre',text:'Parrainage'}));
+ if(document.querySelector('a[href="/espace-pro/parrainage/"]'))av.append(el('h3',{class:'pro-titre',text:'Parrainage'})); // masqué tant que le programme est fermé
 })();
 
 // ---- Mon compte ----
